@@ -1,0 +1,7 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "compatibilityLevel": "JAVA_8",
+  "package": "com.thorfusion.terralizationcompat.mixin.client",
+  "mixins": []
+}

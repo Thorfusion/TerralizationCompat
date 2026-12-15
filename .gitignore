@@ -1,4 +1,19 @@
-.gradle
-.git
-build
-.idea
+.gradle/
+build/
+run/
+.idea/
+*.iml
+.classpath
+.project
+.settings/
+.vscode/
+out/
+libs/
+*.log
+
+# Local unit tests, fixtures and pack-specific smoke checks
+/src/test/
+/tests/
+/test/
+/smoke/
+/smoke-test.ps1

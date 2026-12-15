@@ -1,134 +1,191 @@
-buildscript {
-    repositories {
-        maven {
-            name 'central'
-            url 'https://maven.thorfusion.com/artifactory/central/'
-        }
-    }
-    dependencies {
-        classpath('com.anatawa12.forge:ForgeGradle:1.2-1.0.+') {
-            changing = true
-        }
-        classpath "org.jfrog.buildinfo:build-info-extractor-gradle:4.27.1"
-    }
-}
+import com.gtnewhorizons.retrofuturagradle.mcp.ReobfuscatedJar
+import groovy.json.JsonSlurper
+import java.util.zip.ZipFile
+import org.gradle.authentication.http.BasicAuthentication
 
 plugins {
     id 'java-library'
+    id 'idea'
+    id 'maven-publish'
+    id 'com.gtnewhorizons.retrofuturagradle' version '2.0.4'
 }
 
-apply plugin: 'forge'
-apply plugin: 'idea'
-apply plugin: "com.jfrog.artifactory"
-apply plugin: "maven-publish"
-apply plugin: "maven"
+defaultTasks 'fullBuild'
+
+def suffix = providers.environmentVariable('BUILD_VER').getOrElse('').trim()
+def modVersion = suffix ? "${mod_version}-${suffix}" : mod_version
+group = 'com.thorfusion.terralizationcompat'
+version = "${minecraft_version}-${modVersion}"
+base.archivesName = 'TerralizationCompat'
+
+java {
+    toolchain.languageVersion = JavaLanguageVersion.of(8)
+    withSourcesJar()
+}
+
+idea.module.inheritOutputDirs = true
 
 repositories {
+    mavenCentral()
     maven {
-        name 'central'
-        url 'https://maven.thorfusion.com/artifactory/central/'
+        name = 'GTNH'
+        url = uri('https://nexus.gtnewhorizons.com/repository/public/')
+        content { includeGroup 'com.gtnewhorizons' }
     }
-
-}
-
-// Define properties file
-ext.configFile = file "build.properties"
-
-configFile.withReader {
-    // Load config. It shall from now be referenced as simply config or project.config
-    def prop = new Properties()
-    prop.load(it)
-    project.ext.config = new ConfigSlurper().parse prop
-}
-
-version = "${config.minecraft_version}-${config.mod_version}"
-group = "com.thorfusion.terralizationcompat" // http://maven.apache.org/guides/mini/guide-naming-conventions.html
-archivesBaseName = "terralizationcompat"
-sourceCompatibility = '1.8'
-targetCompatibility = '1.8'
-
-minecraft {
-    version = config.minecraft_version + "-" + config.forge_version
-    replaceIn "com/thorfusion/terralizationcompat/TerralizationCompat.java"
-    replace "GRADLE_MODVERSION", config.mod_version
+    maven {
+        name = 'Modrinth'
+        url = uri('https://api.modrinth.com/maven')
+        content { includeGroup 'maven.modrinth' }
+    }
 }
 
 dependencies {
-    // you may put jars on which you depend on in ./libs
-    // or you may define them like so..
-    //compile "some.group:artifact:version:classifier"
-    //compile "some.group:artifact:version"
-    // compile 'blusunrize:ImmersiveEngineering:1.7.10-0.7.9'
-    // compile 'mekanism:Mekanism-1.7.10-Community-Edition:1.7.10-9.10.12:ALL'
-    // real examples
-    //compile 'com.mod-buildcraft:buildcraft:6.0.8:dev'  // adds buildcraft to the dev env
-    //compile 'com.googlecode.efficient-java-matrix-library:ejml:0.24' // adds ejml to the dev env
-
-    // for more info...
-    // http://www.gradle.org/docs/current/userguide/artifact_dependencies_tutorial.html
-    // http://www.gradle.org/docs/current/userguide/dependency_management.html
-    compile(group: 'mekanism', name: 'Mekanism-Community-Edition', version: '1.7.10-9.10.+', classifier: 'API')
-
+    testImplementation 'junit:junit:4.13.2'
+    if (providers.gradleProperty('uniMixinsJar').isPresent()) {
+        compileOnly files(providers.gradleProperty('uniMixinsJar').get())
+    } else {
+        compileOnly("maven.modrinth:ghjoiQAl:${minecraft_version}-${unimixins_version}") {
+            transitive = false
+        }
+    }
 }
 
-processResources
-        {
-            // this will ensure that this task is redone when the versions change.
-            inputs.property "version", config.mod_version
-            inputs.property "mcversion", config.minecraft_version
+minecraft {
+    mcVersion.set(minecraft_version)
+    mcpMappingChannel.set('stable')
+    mcpMappingVersion.set('12')
+    injectedTags.put('GRADLE_MODVERSION', modVersion)
+    tagReplacementFiles.add('TerralizationCompat.java')
+}
 
-            // replace stuff in mcmod.info, nothing else
-            from(sourceSets.main.resources.srcDirs) {
-                include 'mcmod.info'
-
-                // replace version and mcversion
-                expand 'version': config.mod_version, 'mcversion': config.minecraft_version
-            }
-            from('src/main') {
-                include '*.info'
-                expand 'version': config.mod_version, 'mc_version': config.minecraft_version, 'fmp_version': config.FMP_version
-            }
-
-            // copy everything else, thats not the mcmod.info
-            from(sourceSets.main.resources.srcDirs) {
-                exclude 'mcmod.info', 'Titanpower.java'
-            }
-        }
-
-artifactory {
-    contextUrl = System.getenv("MAVEN_URL")
-    publish {
-        repository {
-            repoKey = 'thorfusion'
-            username = System.getenv("MAVEN_USERNAME")
-            password = System.getenv("MAVEN_PASSWORD")
-            maven = true
-        }
-        defaults {
-            publications('mavenJava')
-        }
-        publishBuildInfo = false
-        publishArtifacts = true
-        publishPom = true
+tasks.named('processResources') {
+    inputs.property('modVersion', modVersion)
+    inputs.property('minecraftVersion', minecraft_version)
+    filesMatching('mcmod.info') {
+        expand(version: modVersion, minecraft: minecraft_version)
     }
-    resolve {
-        repository {
-            repoKey = 'central'
-            username = System.getenv("MAVEN_USERNAME")
-            password = System.getenv("MAVEN_PASSWORD")
-            maven = true
+}
 
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    // The sole Minecraft selector names both the MCP and SRG method explicitly.
+    options.compilerArgs.add('-proc:none')
+}
+
+tasks.withType(Jar).configureEach {
+    manifest.attributes(
+        'Implementation-Version': modVersion,
+        'Source-Repository': 'https://github.com/Thorfusion/TerralizationCompat'
+    )
+}
+
+def notices = copySpec {
+    into 'META-INF'
+    from('LICENSE.md')
+    from('licenses') { into 'licenses' }
+}
+def earlyPlugin = 'com.thorfusion.terralizationcompat.core.ClientMixinLoader'
+tasks.named('jar') {
+    with notices
+    manifest.attributes('FMLCorePlugin': earlyPlugin, 'FMLCorePluginContainsFMLMod': 'true')
+}
+tasks.named('sourcesJar') { with notices }
+
+// RetroFuturaGradle's normal jar is deobfuscated. Players need reobfJar.
+def runtimeJar = tasks.named('reobfJar', ReobfuscatedJar)
+def verifyMod = tasks.register('verifyMod') {
+    group = 'verification'
+    dependsOn runtimeJar, tasks.named('sourcesJar')
+    def artifacts = [runtimeJar, tasks.named('jar'), tasks.named('sourcesJar')]
+    inputs.files(artifacts.collect { it.flatMap { task -> task.archiveFile } })
+    inputs.property('modVersion', modVersion)
+    inputs.property('minecraftVersion', minecraft_version)
+    doLast {
+        artifacts.each { provider ->
+            def file = provider.get().archiveFile.get().asFile
+            new ZipFile(file).withCloseable { zip ->
+                assert !zip.getEntry('assets/terralizationcompat/icon.png') : "Bundled icon in $file.name"
+                ['LICENSE.md', 'licenses/EUPL-1.2.txt', 'licenses/CC-BY-NC-SA-4.0.txt'].each { notice ->
+                    assert zip.getEntry("META-INF/${notice}") : "Missing ${notice} in ${file.name}"
+                }
+            }
+        }
+        new ZipFile(runtimeJar.get().archiveFile.get().asFile).withCloseable { zip ->
+            def root = 'com/thorfusion/terralizationcompat/'
+            def main = zip.getEntry(root + 'TerralizationCompat.class')
+            def versionInCode = new String(zip.getInputStream(main).bytes, 'ISO-8859-1')
+            def info = new JsonSlurper().parse(zip.getInputStream(zip.getEntry('mcmod.info')))[0]
+            assert info.modid == 'terralizationcompat' && info.version == modVersion
+            assert info.mcversion == minecraft_version
+            assert versionInCode.contains(modVersion) && !versionInCode.contains('GRADLE_MODVERSION')
+            def attributes = new java.util.jar.Manifest(zip.getInputStream(zip.getEntry('META-INF/MANIFEST.MF'))).mainAttributes
+            assert attributes.getValue('Implementation-Version') == modVersion
+            assert attributes.getValue('FMLCorePlugin') == earlyPlugin
+            assert attributes.getValue('FMLCorePluginContainsFMLMod') == 'true'
+            assert zip.getEntry(root + 'core/ClientMixinLoader.class')
+            assert zip.getEntry(root + 'mixin/client/MinecraftWindowMixin.class')
+            assert zip.getEntry('assets/terralizationcompat/defaults.json')
+            assert zip.getEntry('mixins.terralizationcompat.early.json')
+            assert zip.getEntry('mixins.terralizationcompat.late.json')
+            assert zip.getEntry(root + 'mixin/uncomplication/RecipeUtilMixin.class')
+            assert !zip.entries().any { it.name.endsWith('.class') && !it.name.startsWith(root) }
         }
     }
+}
+
+tasks.named('check') { dependsOn verifyMod }
+tasks.register('fullBuild') {
+    group = 'build'
+    dependsOn tasks.named('build')
 }
 
 publishing {
     publications {
         mavenJava(MavenPublication) {
-            from components.java
-            components.java.withVariantsFromConfiguration(configurations.runtimeElements) {
-                skip()
+            artifactId = 'TerralizationCompat'
+            artifact(runtimeJar)
+            artifact(tasks.named('jar'))
+            artifact(tasks.named('sourcesJar'))
+            pom {
+                name = 'TerralizationCompat'
+                description = 'Configurable window branding, multiplayer server entries and compatibility fixes for Terralization on Forge 1.7.10.'
+                url = 'https://github.com/Thorfusion/TerralizationCompat'
+                licenses {
+                    license {
+                        name = 'See repository license and notices'
+                        url = 'https://github.com/Thorfusion/TerralizationCompat/blob/main/LICENSE.md'
+                    }
+                }
             }
         }
     }
+    repositories {
+        maven {
+            name = 'thorfusion'
+            if (System.getenv('MAVEN_PUBLISH') == 'true') {
+                def required = { String key ->
+                    def value = System.getenv(key)?.trim()
+                    if (!value) throw new GradleException("Missing ${key} for remote publishing")
+                    value
+                }
+                def endpoint = required('MAVEN_URL').replaceAll('/+$', '')
+                def repository = required('MAVEN_REPO').replaceAll('^/+|/+$', '')
+                if (!endpoint.startsWith('https://') || !repository) {
+                    throw new GradleException('Set an HTTPS Maven URL and a repository name')
+                }
+                url = uri("${endpoint}/${repository}")
+                credentials {
+                    username = required('MAVEN_USERNAME')
+                    password = required('MAVEN_PASSWORD')
+                }
+                authentication { basic(BasicAuthentication) }
+            } else {
+                url = layout.buildDirectory.dir('maven-repository')
+            }
+        }
+    }
+}
+
+tasks.withType(PublishToMavenRepository).configureEach {
+    dependsOn verifyMod
 }

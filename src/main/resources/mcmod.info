@@ -1,16 +1,12 @@
 [
-{
-  "modid": "terralizationcompat",
-  "name": "TerralizationCompat",
-  "description": "Mod For Terralization modpack. This is a compability layer for our modpack, mainly adding mekanism recipes",
-  "version": "${version}",
-  "mcversion": "${mcversion}",
-  "url": "https://thorfusion.com",
-  "updateUrl": "",
-  "authorList": ["Maggi373"],
-  "credits": "Maggi373",
-  "logoFile": "textures/items/bluradienstick.png",
-  "screenshots": [],
-  "dependencies": []
-}
+  {
+    "modid": "terralizationcompat",
+    "name": "TerralizationCompat",
+    "description": "Terralization window branding, multiplayer server entries and mod compatibility fixes.",
+    "version": "${version}",
+    "mcversion": "${minecraft}",
+    "authorList": ["Maggi373"],
+    "url": "https://thorfusion.com",
+    "dependencies": ["gtnhmixins"]
+  }
 ]

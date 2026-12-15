@@ -1,67 +1,39 @@
 package com.thorfusion.terralizationcompat;
 
-import com.jadarstudios.developercapes.DevCapes;
-import cpw.mods.fml.common.FMLCommonHandler;
-import cpw.mods.fml.common.Loader;
-import cpw.mods.fml.common.Mod;
+import com.gtnewhorizon.gtnhmixins.ILateMixinLoader;
+import com.gtnewhorizon.gtnhmixins.LateMixin;
+import com.thorfusion.terralizationcompat.client.ServerEntries;
 import cpw.mods.fml.common.event.FMLInitializationEvent;
-import cpw.mods.fml.common.event.FMLPostInitializationEvent;
-import cpw.mods.fml.common.event.FMLPreInitializationEvent;
-import cpw.mods.fml.common.event.FMLServerAboutToStartEvent;
-import cpw.mods.fml.relauncher.Side;
+import cpw.mods.fml.common.Mod;
 
-@Mod(modid = TerralizationCompat.MODID, name = TerralizationCompat.NAME, version = TerralizationCompat.VERSION, dependencies = "before:aobd;after:MineTweaker3;after:Mekanism;after:appliedenergistics2")
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Set;
 
-public class TerralizationCompat {
-    public static final String NAME = "TerralizationCompat";
-    public static final String MODID = "terralizationcompat";
-    public static final String VERSION = "GRADLE_MODVERSION";
-
-    public static boolean isMekanismLoaded;
-    public static boolean isThorfusionLoaded;
-
-    //Adds creative tab
-    /*
-    public static CreativeTabs tabTerralization = new CreativeTabs("tabTerralization") {
-        @Override
-        public Item getTabIconItem() {
-            return new ItemStack(TerralizationItems.quartzdust ).getItem();
-        }
-    };
-*/
-
-    @Mod.Instance
-    public static TerralizationCompat instance;
-
-    @Mod.EventHandler
-    public void preInit(FMLPreInitializationEvent event) {
-        isMekanismLoaded = Loader.isModLoaded("Mekanism");
-        isThorfusionLoaded = Loader.isModLoaded("thorfusion");
-        TerralizationConfig.init();
-    }
-
+/** Select fixes only after Forge has discovered the target mods. */
+@LateMixin
+@Mod(modid = "terralizationcompat", name = "TerralizationCompat", version = "GRADLE_MODVERSION",
+     acceptedMinecraftVersions = "[1.7.10]", acceptableRemoteVersions = "*",
+     dependencies = "required-after:gtnhmixins")
+public final class TerralizationCompat implements ILateMixinLoader {
     @Mod.EventHandler
     public void init(FMLInitializationEvent event) {
-        if (TerralizationConfig.EnableCapes & !isThorfusionLoaded) {
-            //proxy, tilentity
-            if (FMLCommonHandler.instance().getEffectiveSide() == Side.CLIENT) {
-                try {
-                    DevCapes.getInstance().registerConfig("https://raw.githubusercontent.com/maggi373/files/main/capes/cape.json");
-                } catch (Exception e) {
-                    System.out.print("Failed to load capes\n" + e);
-                }
-            }
+        if (event.getSide().isClient()) {
+            ServerEntries.install();
         }
     }
 
-    @Mod.EventHandler
-    public void postInit(FMLPostInitializationEvent event) {
+    @Override
+    public String getMixinConfig() {
+        return "mixins.terralizationcompat.late.json";
     }
 
-    @Mod.EventHandler
-    public void onServerAboutToStart(FMLServerAboutToStartEvent event) {
-        if (isMekanismLoaded) {
-            TerralizationMekanismRecipes.onServerAboutToStart();
+    @Override
+    public List<String> getMixins(Set<String> loadedMods) {
+        List<String> mixins = new ArrayList<>();
+        if (loadedMods.contains("Uncomplication") && loadedMods.contains("IC2")) {
+            mixins.add("RecipeUtilMixin");
         }
+        return mixins;
     }
 }

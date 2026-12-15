@@ -1,0 +1,21 @@
+{
+  "title": {
+    "enabled": true,
+    "useTechnicDisplayName": true,
+    "text": "Terralization 1.7.10"
+  },
+  "icon": {
+    "enabled": false,
+    "file": "",
+    "useTechnicIcon": false
+  },
+  "servers": {
+    "enabled": true,
+    "entries": [
+      {
+        "name": "Official Terralization Server",
+        "address": "modpack.terralization.xyz"
+      }
+    ]
+  }
+}
