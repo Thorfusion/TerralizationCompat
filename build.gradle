@@ -74,7 +74,7 @@ tasks.named('processResources') {
 
 tasks.withType(JavaCompile).configureEach {
     options.encoding = 'UTF-8'
-    // The sole Minecraft selector names both the MCP and SRG method explicitly.
+    // Minecraft method selectors include both MCP and SRG names explicitly.
     options.compilerArgs.add('-proc:none')
 }
 
@@ -136,6 +136,8 @@ def verifyMod = tasks.register('verifyMod') {
             assert zip.getEntry('assets/terralizationcompat/defaults.json')
             assert zip.getEntry('mixins.terralizationcompat.early.json')
             assert zip.getEntry('mixins.terralizationcompat.late.json')
+            assert zip.getEntry(root + 'mixin/extrabiomes/CropMetadataMixin.class')
+            assert zip.getEntry(root + 'mixin/extrabiomes/StrawberryDropMixin.class')
             assert zip.getEntry(root + 'mixin/uncomplication/RecipeUtilMixin.class')
             assert !zip.entries().any { it.name.endsWith('.class') && !it.name.startsWith(root) }
         }

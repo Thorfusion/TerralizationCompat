@@ -11,7 +11,7 @@ Players can lower the 3D render resolution while keeping text and menus at nativ
 [GitHub releases](https://github.com/Thorfusion/TerralizationCompat/releases) · [CurseForge](https://www.curseforge.com/minecraft/mc-mods/terralizationmodcore) · [Maven versions](https://mavenfiles.thorfusion.com/thorfusion/com/thorfusion/terralizationcompat/TerralizationCompat/maven-metadata.xml)
 
 1. Use Minecraft 1.7.10 with Forge 10.13.4.1614. Install [UniMixins 0.3.1](https://modrinth.com/mod/ghjoiQAl) with GTNHMixins and MixinExtras.
-2. Place the runtime JAR, such as `TerralizationCompat-1.7.10-2.1.0.jar`, in `mods/`. Remove older copies of TerralizationCompat. The `-dev` and `-sources` JARs are for developers.
+2. Place the runtime JAR, such as `TerralizationCompat-1.7.10-2.1.1.jar`, in `mods/`. Remove older copies of TerralizationCompat. The `-dev` and `-sources` JARs are for developers.
 3. On the client, remove ITLT to avoid a second icon update after the window opens. Keep Default Keyconfig for key bindings and options.
 
 ### Dedicated servers
@@ -19,6 +19,12 @@ Players can lower the 3D render resolution while keeping text and menus at nativ
 Install the same runtime JAR and UniMixins in the server's `mods/` directory. The server applies the Uncomplication fix independently of the client. Installing the fix only on players' computers leaves the server's recipe code unchanged.
 
 Crucible and Forge skip window branding, saved servers, the render-scale command and Angelica video settings on dedicated servers. There is no need to copy the client config, Angelica or a client-side lwjgl3ify installation to the server.
+
+## ExtrabiomesXL strawberry drops
+
+With ExtrabiomesXL 3.16.10 and Unchanged World 2.7, a plant broken during terrain generation can drop a strawberry or seed with its growth stage stored as the item variant. A ripe plant has stage 7, but the only strawberry variant is 0. Asking for the dropped item's name can then crash the server with a `Ticking entity` error in `ItemCustomCrop.getCropType` or `ItemCustomSeed.getSeedType`.
+
+On clients and servers, TerralizationCompat bounds crop and seed lookups to valid variants, including items already in a save. When Unchanged World is present, it also gives new strawberry and seed drops the same metadata as a normal Forge harvest. No world edits or changes to Et Futurum's fire protection are needed.
 
 ## World render scale
 

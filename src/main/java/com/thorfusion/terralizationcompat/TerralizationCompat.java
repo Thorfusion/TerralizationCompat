@@ -42,6 +42,12 @@ public final class TerralizationCompat implements ILateMixinLoader {
         if (loadedMods.contains("Uncomplication") && loadedMods.contains("IC2")) {
             mixins.add("uncomplication.RecipeUtilMixin");
         }
+        if (loadedMods.contains("ExtrabiomesXL")) {
+            mixins.add("extrabiomes.CropMetadataMixin");
+            if (loadedMods.contains("unchangedworld")) {
+                mixins.add("extrabiomes.StrawberryDropMixin");
+            }
+        }
         if (loadedMods.contains("angelica") && FMLLaunchHandler.side().isClient()) {
             mixins.add("angelica.AngelicaVideoSettingsMixin");
         }
