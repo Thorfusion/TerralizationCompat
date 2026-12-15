@@ -2,7 +2,7 @@
 
 TerralizationCompat fixes issues in the Terralization modpack that can’t be resolved through mod forks. It uses Mixins to apply targeted fixes at startup while keeping the original mod JARs intact.
 
-When you launch Terralization with lwjgl3ify on Java 21, Uncomplication can crash while loading IndustrialCraft 2 machine recipes. TerralizationCompat prevents this startup crash and preserves the original recipe outputs.
+On Java 21, Uncomplication can crash while loading IndustrialCraft 2 machine recipes on both lwjgl3ify clients and Crucible servers. TerralizationCompat prevents this startup crash and preserves the original recipe outputs.
 
 Players can lower the 3D render resolution while keeping text and menus at native resolution. Pack authors can customize the window title and icon and add multiplayer servers without overwriting players’ saved entries.
 
@@ -13,6 +13,12 @@ Players can lower the 3D render resolution while keeping text and menus at nativ
 1. Use Minecraft 1.7.10 with Forge 10.13.4.1614. Install [UniMixins 0.3.1](https://modrinth.com/mod/ghjoiQAl) with GTNHMixins and MixinExtras.
 2. Place the runtime JAR, such as `TerralizationCompat-1.7.10-2.1.0.jar`, in `mods/`. Remove older copies of TerralizationCompat. The `-dev` and `-sources` JARs are for developers.
 3. On the client, remove ITLT to avoid a second icon update after the window opens. Keep Default Keyconfig for key bindings and options.
+
+### Dedicated servers
+
+Install the same runtime JAR and UniMixins in the server's `mods/` directory. The server applies the Uncomplication fix independently of the client. Installing the fix only on players' computers leaves the server's recipe code unchanged.
+
+Crucible and Forge skip window branding, saved servers, the render-scale command and Angelica video settings on dedicated servers. There is no need to copy the client config, Angelica or a client-side lwjgl3ify installation to the server.
 
 ## World render scale
 
@@ -63,11 +69,11 @@ To add multiple servers, replace the value of `servers` with the following objec
 
 Matching ignores case and treats an omitted port and port 25565 as equivalent. Existing entries retain their names, metadata and order. Removing a server from the config stops adding it on startup. Remove its saved entry separately in Multiplayer if desired. An unreadable list is left untouched. Dedicated servers skip the client settings.
 
-## Uncomplication startup crash with lwjgl3ify
+## Uncomplication startup crash on lwjgl3ify and Crucible
 
 The fix works on Minecraft 1.7.10 clients and dedicated servers. It loads whenever Forge detects both Uncomplication and IndustrialCraft 2 (IC2), even without lwjgl3ify. Keep their original JARs installed if your pack uses them.
 
-Uncomplication 0.1.2.1.b77 expects an `ItemStack[]` when it reads IC2 machine outputs. On Java 9 and later, calling `toArray()` on the array-backed list returns an `Object[]`, so the cast fails. A late Mixin redirects that call to the typed overload. Recipes keep their metadata, output counts, order and energy behavior.
+With `addMachineRecipes=true`, Uncomplication 0.1.2.1.b77 expects an `ItemStack[]` when it reads IC2 machine outputs. On Java 9 and later, calling `toArray()` on the array-backed list returns an `Object[]`, so the cast fails. A late Mixin redirects that call to the typed overload. Recipes keep their metadata, output counts, order and energy behavior.
 
 ## Build from source
 

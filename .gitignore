@@ -10,6 +10,7 @@ run/
 out/
 libs/
 *.log
+/logs/
 
 # Local unit tests, fixtures and pack-specific smoke checks
 /src/test/

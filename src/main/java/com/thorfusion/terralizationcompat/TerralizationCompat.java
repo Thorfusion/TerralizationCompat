@@ -4,9 +4,11 @@ import com.gtnewhorizon.gtnhmixins.ILateMixinLoader;
 import com.gtnewhorizon.gtnhmixins.LateMixin;
 import com.thorfusion.terralizationcompat.client.RenderScaleCommand;
 import com.thorfusion.terralizationcompat.client.ServerEntries;
-import cpw.mods.fml.relauncher.FMLLaunchHandler;
-import cpw.mods.fml.common.event.FMLInitializationEvent;
 import cpw.mods.fml.common.Mod;
+import cpw.mods.fml.common.event.FMLInitializationEvent;
+import cpw.mods.fml.relauncher.FMLLaunchHandler;
+import cpw.mods.fml.relauncher.Side;
+import cpw.mods.fml.relauncher.SideOnly;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -18,8 +20,10 @@ import java.util.Set;
      acceptedMinecraftVersions = "[1.7.10]", acceptableRemoteVersions = "*",
      dependencies = "required-after:gtnhmixins")
 public final class TerralizationCompat implements ILateMixinLoader {
+    // Forge strips this handler on dedicated servers, before loading any client classes.
+    @SideOnly(Side.CLIENT)
     @Mod.EventHandler
-    public void init(FMLInitializationEvent event) {
+    public void initClient(FMLInitializationEvent event) {
         if (event.getSide().isClient()) {
             ServerEntries.install();
             RenderScaleCommand.install();
@@ -31,6 +35,7 @@ public final class TerralizationCompat implements ILateMixinLoader {
         return "mixins.terralizationcompat.late.json";
     }
 
+    // Recipe conversion also runs during dedicated server post-initialization.
     @Override
     public List<String> getMixins(Set<String> loadedMods) {
         List<String> mixins = new ArrayList<>();
