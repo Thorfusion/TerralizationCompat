@@ -41,6 +41,12 @@ repositories {
 
 dependencies {
     testImplementation 'junit:junit:4.13.2'
+    // Optional integration with Angelica 2.2.54. Its classes are supplied by the client.
+    if (providers.gradleProperty('angelicaJar').isPresent()) {
+        compileOnly files(providers.gradleProperty('angelicaJar').get())
+    } else {
+        compileOnly('maven.modrinth:XN5jnYB4:qVic5lYB') { transitive = false }
+    }
     if (providers.gradleProperty('uniMixinsJar').isPresent()) {
         compileOnly files(providers.gradleProperty('uniMixinsJar').get())
     } else {
@@ -124,6 +130,9 @@ def verifyMod = tasks.register('verifyMod') {
             assert attributes.getValue('FMLCorePluginContainsFMLMod') == 'true'
             assert zip.getEntry(root + 'core/ClientMixinLoader.class')
             assert zip.getEntry(root + 'mixin/client/MinecraftWindowMixin.class')
+            assert zip.getEntry(root + 'mixin/client/WorldRenderMixin.class')
+            assert zip.getEntry(root + 'client/WorldRendererScale.class')
+            assert zip.getEntry(root + 'mixin/angelica/AngelicaVideoSettingsMixin.class')
             assert zip.getEntry('assets/terralizationcompat/defaults.json')
             assert zip.getEntry('mixins.terralizationcompat.early.json')
             assert zip.getEntry('mixins.terralizationcompat.late.json')

@@ -3,6 +3,7 @@ package com.thorfusion.terralizationcompat.core;
 import com.gtnewhorizon.gtnhmixins.IEarlyMixinLoader;
 import cpw.mods.fml.relauncher.FMLLaunchHandler;
 import cpw.mods.fml.relauncher.IFMLLoadingPlugin;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
@@ -17,7 +18,7 @@ public final class ClientMixinLoader implements IFMLLoadingPlugin, IEarlyMixinLo
     @Override
     public List<String> getMixins(Set<String> loadedCoreMods) {
         return FMLLaunchHandler.side().isClient()
-            ? Collections.singletonList("MinecraftWindowMixin") : Collections.emptyList();
+            ? Arrays.asList("MinecraftWindowMixin", "WorldRenderMixin") : Collections.emptyList();
     }
 
     @Override public String[] getASMTransformerClass() { return new String[0]; }

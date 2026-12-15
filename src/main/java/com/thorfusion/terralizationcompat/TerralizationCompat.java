@@ -2,7 +2,9 @@ package com.thorfusion.terralizationcompat;
 
 import com.gtnewhorizon.gtnhmixins.ILateMixinLoader;
 import com.gtnewhorizon.gtnhmixins.LateMixin;
+import com.thorfusion.terralizationcompat.client.RenderScaleCommand;
 import com.thorfusion.terralizationcompat.client.ServerEntries;
+import cpw.mods.fml.relauncher.FMLLaunchHandler;
 import cpw.mods.fml.common.event.FMLInitializationEvent;
 import cpw.mods.fml.common.Mod;
 
@@ -20,6 +22,7 @@ public final class TerralizationCompat implements ILateMixinLoader {
     public void init(FMLInitializationEvent event) {
         if (event.getSide().isClient()) {
             ServerEntries.install();
+            RenderScaleCommand.install();
         }
     }
 
@@ -32,7 +35,10 @@ public final class TerralizationCompat implements ILateMixinLoader {
     public List<String> getMixins(Set<String> loadedMods) {
         List<String> mixins = new ArrayList<>();
         if (loadedMods.contains("Uncomplication") && loadedMods.contains("IC2")) {
-            mixins.add("RecipeUtilMixin");
+            mixins.add("uncomplication.RecipeUtilMixin");
+        }
+        if (loadedMods.contains("angelica") && FMLLaunchHandler.side().isClient()) {
+            mixins.add("angelica.AngelicaVideoSettingsMixin");
         }
         return mixins;
     }

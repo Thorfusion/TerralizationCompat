@@ -14,6 +14,7 @@ final class ClientSettings {
     static final Logger LOG = LogManager.getLogger("TerralizationCompat");
     static final String ASSETS = "/assets/terralizationcompat/";
 
+    String renderScale = "100%";
     Title title;
     Icon icon;
     Servers servers;

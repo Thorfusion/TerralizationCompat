@@ -1,4 +1,5 @@
 {
+  "renderScale": "100%",
   "title": {
     "enabled": true,
     "useTechnicDisplayName": true,

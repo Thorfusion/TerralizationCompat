@@ -4,15 +4,32 @@ TerralizationCompat fixes issues in the Terralization modpack that can’t be re
 
 When you launch Terralization with lwjgl3ify on Java 21, Uncomplication can crash while loading IndustrialCraft 2 machine recipes. TerralizationCompat prevents this startup crash and preserves the original recipe outputs.
 
-The mod also lets pack authors customize the window title and icon and add multiplayer servers without overwriting players’ saved entries.
+Players can lower the 3D render resolution while keeping text and menus at native resolution. Pack authors can customize the window title and icon and add multiplayer servers without overwriting players’ saved entries.
 
 ## Installation
 
 [GitHub releases](https://github.com/Thorfusion/TerralizationCompat/releases) · [CurseForge](https://www.curseforge.com/minecraft/mc-mods/terralizationmodcore) · [Maven versions](https://mavenfiles.thorfusion.com/thorfusion/com/thorfusion/terralizationcompat/TerralizationCompat/maven-metadata.xml)
 
-1. Use Minecraft 1.7.10 with Forge 10.13.4.1614. Install [UniMixins 0.3.1](https://modrinth.com/mod/ghjoiQAl) with its GTNHMixins module.
+1. Use Minecraft 1.7.10 with Forge 10.13.4.1614. Install [UniMixins 0.3.1](https://modrinth.com/mod/ghjoiQAl) with GTNHMixins and MixinExtras.
 2. Place the runtime JAR, such as `TerralizationCompat-1.7.10-2.1.0.jar`, in `mods/`. Remove older copies of TerralizationCompat. The `-dev` and `-sources` JARs are for developers.
 3. On the client, remove ITLT to avoid a second icon update after the window opens. Keep Default Keyconfig for key bindings and options.
+
+## World render scale
+
+To play at **1080p on a 4K screen**, open **Options → Video Settings → General** in Angelica, set **World Render Scale** to **50%** and click **Apply**. The slider runs from 25% to 100% in one-point steps. It works in a window and in fullscreen. Resizing the window or pressing F11 recalculates the world resolution automatically.
+
+The scale applies to each dimension of the 3D world. The HUD, inventory, menus and mouse coordinates keep the window's full resolution.
+
+| Client command | 3840 × 2160 display | 1920 × 1080 window |
+| --- | --- | --- |
+| `/renderscale 100%` | 3840 × 2160 | 1920 × 1080 |
+| `/renderscale 75%` | 2880 × 1620 | 1440 × 810 |
+| `/renderscale 1/2` | 1920 × 1080 | 960 × 540 |
+| `/renderscale 1/4` | 960 × 540 | 480 × 270 |
+
+Type `/renderscale` to check the setting and target size. The client command also works without Angelica and accepts fractions such as `1/3`. Both the command and slider apply immediately and save to `config/terralizationcompat.json`.
+
+Scaling requires OpenGL 3.0 and enabled framebuffers. It uses Angelica's OpenGL backend. The game keeps native resolution when an Iris shader pack is active, Angelica uses the experimental SDL GPU backend, or PureScale is installed.
 
 ## Client configuration
 
@@ -20,6 +37,7 @@ The first client launch creates `config/terralizationcompat.json` from the [bund
 
 | Setting | Behavior |
 | --- | --- |
+| `renderScale` | Defaults to `"100%"`. Use a percentage or a fraction between `"1/4"` and `"1/1"`. |
 | `title.enabled` | Set to false to leave the window title alone. |
 | `title.useTechnicDisplayName` | Prefer the Technic pack name from `assets/packs/<pack>/cache.json`. |
 | `title.text` | Fallback title. Set `useTechnicDisplayName` to false to always use this text. |
@@ -43,7 +61,7 @@ To add multiple servers, replace the value of `servers` with the following objec
 }
 ```
 
-Matching ignores case and treats an omitted port and port 25565 as equivalent. Existing entries retain their names, metadata and order. Removing a server from the config stops adding it on startup. Remove its saved entry separately in Multiplayer if desired. An unreadable list is left untouched. Dedicated servers skip all three features.
+Matching ignores case and treats an omitted port and port 25565 as equivalent. Existing entries retain their names, metadata and order. Removing a server from the config stops adding it on startup. Remove its saved entry separately in Multiplayer if desired. An unreadable list is left untouched. Dedicated servers skip the client settings.
 
 ## Uncomplication startup crash with lwjgl3ify
 
@@ -59,7 +77,7 @@ Run the Gradle 9.3.1 wrapper with JDK 25. RetroFuturaGradle 2.0.4 compiles the m
 bash ./gradlew clean fullBuild
 ```
 
-On Windows, run `.\gradlew.bat clean fullBuild`. Find the reobfuscated runtime JAR in `build/libs/`. The build checks the version, Forge manifest, Mixin files, client resources and license notices. To use a local UniMixins JAR, pass `-PuniMixinsJar=<absolute-path>`.
+On Windows, run `.\gradlew.bat clean fullBuild`. Find the reobfuscated runtime JAR in `build/libs/`. The build checks the version, Forge manifest, Mixin files, client resources and license notices. For local dependencies, pass `-PuniMixinsJar=<absolute-path>` or `-PangelicaJar=<absolute-path>`. The build uses Angelica 2.2.54 for the optional video settings integration.
 
 Set `BUILD_VER` to append a development suffix. Leave it unset for release builds. By default, `bash ./gradlew publish` writes to `build/maven-repository/` under `com.thorfusion.terralizationcompat:TerralizationCompat`.
 
