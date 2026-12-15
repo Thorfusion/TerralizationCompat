@@ -1,2 +1,80 @@
-# Titanpower
-A fancy mod made for Terralization modpack but now its for everyone!
+# TerralizationCompat
+
+TerralizationCompat fixes issues in the Terralization modpack that can’t be resolved through mod forks. It uses Mixins to apply targeted fixes at startup while keeping the original mod JARs intact.
+
+When you launch Terralization with lwjgl3ify on Java 21, Uncomplication can crash while loading IndustrialCraft 2 machine recipes. TerralizationCompat prevents this startup crash and preserves the original recipe outputs.
+
+The mod also lets pack authors customize the window title and icon and add multiplayer servers without overwriting players’ saved entries.
+
+## Installation
+
+[GitHub releases](https://github.com/Thorfusion/TerralizationCompat/releases) · [CurseForge](https://www.curseforge.com/minecraft/mc-mods/terralizationmodcore) · [Maven versions](https://mavenfiles.thorfusion.com/thorfusion/com/thorfusion/terralizationcompat/TerralizationCompat/maven-metadata.xml)
+
+1. Use Minecraft 1.7.10 with Forge 10.13.4.1614. Install [UniMixins 0.3.1](https://modrinth.com/mod/ghjoiQAl) with its GTNHMixins module.
+2. Place the runtime JAR, such as `TerralizationCompat-1.7.10-2.1.0.jar`, in `mods/`. Remove older copies of TerralizationCompat. The `-dev` and `-sources` JARs are for developers.
+3. On the client, remove ITLT to avoid a second icon update after the window opens. Keep Default Keyconfig for key bindings and options.
+
+## Client configuration
+
+The first client launch creates `config/terralizationcompat.json` from the [bundled defaults](src/main/resources/assets/terralizationcompat/defaults.json). Edit the file in the Minecraft instance and restart the game.
+
+| Setting | Behavior |
+| --- | --- |
+| `title.enabled` | Set to false to leave the window title alone. |
+| `title.useTechnicDisplayName` | Prefer the Technic pack name from `assets/packs/<pack>/cache.json`. |
+| `title.text` | Fallback title. Set `useTechnicDisplayName` to false to always use this text. |
+| `icon.enabled` | Off by default, so Minecraft keeps its own icon. Set to true to allow a custom or Technic icon. |
+| `icon.file` | Optional image relative to the instance's `config` directory, such as `terralizationcompat/icon.png`. This has first priority. |
+| `icon.useTechnicIcon` | Off by default. Enable this and icon overrides to use the Technic pack icon when a custom file is unavailable. |
+| `servers.enabled` | Add missing multiplayer entries during client initialization. |
+| `servers.entries` | Ordered list of names and addresses. Set to `[]` to add none. |
+
+To restore the Minecraft icon in an existing instance, set `icon.enabled` to `false` and restart. When a replacement is enabled and available, the early client mixin supplies 16, 32 and 128 pixel RGBA icons before Forge creates the window. This works with LWJGL 2 and lwjgl3ify. macOS keeps the launcher-managed icon.
+
+To add multiple servers, replace the value of `servers` with the following object and change the example address.
+
+```json
+{
+  "enabled": true,
+  "entries": [
+    { "name": "Official Terralization Server", "address": "modpack.terralization.xyz" },
+    { "name": "Test server", "address": "test.example.org:25566" }
+  ]
+}
+```
+
+Matching ignores case and treats an omitted port and port 25565 as equivalent. Existing entries retain their names, metadata and order. Removing a server from the config stops adding it on startup. Remove its saved entry separately in Multiplayer if desired. An unreadable list is left untouched. Dedicated servers skip all three features.
+
+## Uncomplication startup crash with lwjgl3ify
+
+The fix works on Minecraft 1.7.10 clients and dedicated servers. It loads whenever Forge detects both Uncomplication and IndustrialCraft 2 (IC2), even without lwjgl3ify. Keep their original JARs installed if your pack uses them.
+
+Uncomplication 0.1.2.1.b77 expects an `ItemStack[]` when it reads IC2 machine outputs. On Java 9 and later, calling `toArray()` on the array-backed list returns an `Object[]`, so the cast fails. A late Mixin redirects that call to the typed overload. Recipes keep their metadata, output counts, order and energy behavior.
+
+## Build from source
+
+Run the Gradle 9.3.1 wrapper with JDK 25. RetroFuturaGradle 2.0.4 compiles the mod with a Java 8 toolchain. The first build needs internet access for dependencies.
+
+```sh
+bash ./gradlew clean fullBuild
+```
+
+On Windows, run `.\gradlew.bat clean fullBuild`. Find the reobfuscated runtime JAR in `build/libs/`. The build checks the version, Forge manifest, Mixin files, client resources and license notices. To use a local UniMixins JAR, pass `-PuniMixinsJar=<absolute-path>`.
+
+Set `BUILD_VER` to append a development suffix. Leave it unset for release builds. By default, `bash ./gradlew publish` writes to `build/maven-repository/` under `com.thorfusion.terralizationcompat:TerralizationCompat`.
+
+## Releases
+
+1. Set `mod_version` in [gradle.properties](gradle.properties).
+2. Review the project IDs and required dependencies in [release.properties](release.properties). A blank ID skips that platform. Choose `stable`, `beta` or `alpha` for `release_type` independently of GitHub's prerelease checkbox.
+3. Publish a GitHub release with a tag that exactly matches `mod_version`, for example `2.1.0`. The [release workflow](.github/workflows/maven.yml) attaches all three JARs to GitHub. Enabled mod platforms receive the runtime JAR and the GitHub release notes.
+
+The release job uses the `release` environment. Configure `CURSEFORGE_TOKEN` and `MODRINTH_TOKEN` for enabled platforms. GitHub uploads use the workflow token unless `RELEASE_GITHUB_TOKEN` is set.
+
+For Reposilite, configure the `MAVEN_URL`, `MAVEN_USERNAME` and `MAVEN_TOKEN` secrets. Set `MAVEN_REPO` for releases and `MAVEN_DEVREPO` for development builds. Leaving either repository unset skips its upload.
+
+The [development workflow](.github/workflows/gradle.yml) runs on branch pushes, pull requests, monthly schedules and manual requests. Pull requests build on GitHub-hosted runners without publishing. Other builds in the main repository prefer the self-hosted runner and fall back to `ubuntu-latest`. Actions keeps unpublished artifacts for one day.
+
+## Credits and license
+
+TerralizationCompat is maintained by Maggi373 for Terralization. See the [Thorfusion license](LICENSE.md) for the [EUPL 1.2](licenses/EUPL-1.2.txt) with the Commons Clause. Artwork and other non-software assets use [CC BY-NC-SA 4.0](licenses/CC-BY-NC-SA-4.0.txt).
