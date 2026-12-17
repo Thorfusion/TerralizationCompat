@@ -11,7 +11,7 @@ Players can lower the 3D render resolution while keeping text and menus at nativ
 [GitHub releases](https://github.com/Thorfusion/TerralizationCompat/releases) · [CurseForge](https://www.curseforge.com/minecraft/mc-mods/terralizationmodcore) · [Maven versions](https://mavenfiles.thorfusion.com/thorfusion/com/thorfusion/terralizationcompat/TerralizationCompat/maven-metadata.xml)
 
 1. Use Minecraft 1.7.10 with Forge 10.13.4.1614. Install [UniMixins 0.3.1](https://modrinth.com/mod/ghjoiQAl) with GTNHMixins and MixinExtras.
-2. Place the runtime JAR, such as `TerralizationCompat-1.7.10-2.1.2.jar`, in `mods/`. Remove older copies of TerralizationCompat. The `-dev` and `-sources` JARs are for developers.
+2. Place the runtime JAR, such as `TerralizationCompat-1.7.10-2.1.3.jar`, in `mods/`. Remove older copies of TerralizationCompat. The `-dev` and `-sources` JARs are for developers.
 3. On the client, remove ITLT to avoid a second icon update after the window opens. Keep Default Keyconfig for key bindings and options.
 
 ### Dedicated servers
@@ -24,6 +24,9 @@ Crucible and Forge skip window branding, saved servers, the render-scale command
 
 Install the same version on both sides. Each fix runs only when the relevant mods are present.
 
+- BiblioWoods Forestry furniture uses the full Forestry slab species, including Mahogany and Palm. Tinkers' Construct wool slabs return wool of the same color when all 16 original color recipes are available.
+- Ordinary wooden stick ingredients accept the Forge `stickWood` tag. Recipes that call for a specific wood keep that requirement. Mekanism recipes keep their custom crafting handlers.
+- Uncomplication can add a hidden copy of a machine recipe alongside its wrapper. When the two share the same input array and output, the wrapper keeps the original mod recipe and Uncomplication's ingot substitutions. This applies to NuclearCraft, Electrical Age, Advanced Repulsion Systems and GraviSuite.
 - Ender IO waits for Ender Zoo to register its enchantments before reading the Enchanter XML. Withering Dust and both wither potion variants then work with the original recipe costs. Enchantment IDs, user overrides and disabled enchantments stay under the mods' control.
 - Reliquary's Alkahestry Tome shows redstone when the drain recipe has an invalid preview. The tome's charge still determines the actual yield.
 - Electrical Age tries its own climate profiles first. [BiomeClimates](src/main/java/com/thorfusion/terralizationcompat/BiomeClimates.java) supplies a final candidate for known gaps, including Mesa and Alpine. Most space biomes use the dry Sky profile. Hot worlds and Nether biomes use Hell. These are gameplay approximations. Unrecognized names retain Electrical Age's fallback.
