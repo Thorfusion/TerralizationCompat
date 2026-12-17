@@ -11,7 +11,7 @@ Players can lower the 3D render resolution while keeping text and menus at nativ
 [GitHub releases](https://github.com/Thorfusion/TerralizationCompat/releases) · [CurseForge](https://www.curseforge.com/minecraft/mc-mods/terralizationmodcore) · [Maven versions](https://mavenfiles.thorfusion.com/thorfusion/com/thorfusion/terralizationcompat/TerralizationCompat/maven-metadata.xml)
 
 1. Use Minecraft 1.7.10 with Forge 10.13.4.1614. Install [UniMixins 0.3.1](https://modrinth.com/mod/ghjoiQAl) with GTNHMixins and MixinExtras.
-2. Place the runtime JAR, such as `TerralizationCompat-1.7.10-2.1.1.jar`, in `mods/`. Remove older copies of TerralizationCompat. The `-dev` and `-sources` JARs are for developers.
+2. Place the runtime JAR, such as `TerralizationCompat-1.7.10-2.1.2.jar`, in `mods/`. Remove older copies of TerralizationCompat. The `-dev` and `-sources` JARs are for developers.
 3. On the client, remove ITLT to avoid a second icon update after the window opens. Keep Default Keyconfig for key bindings and options.
 
 ### Dedicated servers
@@ -19,6 +19,16 @@ Players can lower the 3D render resolution while keeping text and menus at nativ
 Install the same runtime JAR and UniMixins in the server's `mods/` directory. The server applies the Uncomplication fix independently of the client. Installing the fix only on players' computers leaves the server's recipe code unchanged.
 
 Crucible and Forge skip window branding, saved servers, the render-scale command and Angelica video settings on dedicated servers. There is no need to copy the client config, Angelica or a client-side lwjgl3ify installation to the server.
+
+## Recipes and biome climates
+
+Install the same version on both sides. Each fix runs only when the relevant mods are present.
+
+- Ender IO waits for Ender Zoo to register its enchantments before reading the Enchanter XML. Withering Dust and both wither potion variants then work with the original recipe costs. Enchantment IDs, user overrides and disabled enchantments stay under the mods' control.
+- Reliquary's Alkahestry Tome shows redstone when the drain recipe has an invalid preview. The tome's charge still determines the actual yield.
+- Electrical Age tries its own climate profiles first. [BiomeClimates](src/main/java/com/thorfusion/terralizationcompat/BiomeClimates.java) supplies a final candidate for known gaps, including Mesa and Alpine. Most space biomes use the dry Sky profile. Hot worlds and Nether biomes use Hell. These are gameplay approximations. Unrecognized names retain Electrical Age's fallback.
+
+In packs with Et Futurum Requiem, Ender Zoo's default Decay potions can share their metadata with Leaping. Terralization's beta2.14 configs enable `useAltWitherPotionEffectMask` and set the two Decay inputs in `EnchanterRecipes_User.xml` to 8207 and 8239. Update the mod and both config files together on the client and server. Existing bottles at 8203 and 8235 will give Leaping.
 
 ## ExtrabiomesXL strawberry drops
 

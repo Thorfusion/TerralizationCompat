@@ -42,6 +42,16 @@ public final class TerralizationCompat implements ILateMixinLoader {
         if (loadedMods.contains("Uncomplication") && loadedMods.contains("IC2")) {
             mixins.add("uncomplication.RecipeUtilMixin");
         }
+        if (loadedMods.contains("xreliquary")) {
+            mixins.add("reliquary.AlkahestryDrainMixin");
+        }
+        if (loadedMods.contains("EnderIO") && loadedMods.contains("EnderZoo")) {
+            mixins.add("enderio.EnchanterInvoker");
+            mixins.add("enderio.EnchanterTimingMixin");
+        }
+        if (loadedMods.contains("Eln")) {
+            mixins.add("eln.BiomeClimateMixin");
+        }
         if (loadedMods.contains("ExtrabiomesXL")) {
             mixins.add("extrabiomes.CropMetadataMixin");
             if (loadedMods.contains("unchangedworld")) {

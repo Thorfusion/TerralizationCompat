@@ -139,6 +139,11 @@ def verifyMod = tasks.register('verifyMod') {
             assert zip.getEntry(root + 'mixin/extrabiomes/CropMetadataMixin.class')
             assert zip.getEntry(root + 'mixin/extrabiomes/StrawberryDropMixin.class')
             assert zip.getEntry(root + 'mixin/uncomplication/RecipeUtilMixin.class')
+            assert zip.getEntry(root + 'mixin/reliquary/AlkahestryDrainMixin.class')
+            assert zip.getEntry(root + 'mixin/enderio/EnchanterInvoker.class')
+            assert zip.getEntry(root + 'mixin/enderio/EnchanterTimingMixin.class')
+            assert zip.getEntry(root + 'mixin/eln/BiomeClimateMixin.class')
+            assert zip.getEntry(root + 'BiomeClimates.class')
             assert !zip.entries().any { it.name.endsWith('.class') && !it.name.startsWith(root) }
         }
     }
