@@ -25,11 +25,13 @@ import static com.thorfusion.terralizationcompat.client.ClientSettings.LOG;
 
 /** Client-only. All capture, upload and texture disposal happens on the render thread. */
 public final class WorldPreviews {
+    private static final int INITIAL_DELAY_TICKS = 10 * 20;
+    private static final int RETRY_DELAY_TICKS = 5 * 20;
     private static final ResourceLocation UNKNOWN = new ResourceLocation("textures/misc/unknown_pack.png");
     private static final Map<String, DynamicTexture> ICONS = new HashMap<>();
     private boolean done;
     private int attempts;
-    private int nextAttempt = 100;
+    private int nextAttempt = INITIAL_DELAY_TICKS;
 
     @SubscribeEvent
     public void onScreen(GuiOpenEvent event) {
@@ -40,7 +42,7 @@ public final class WorldPreviews {
         if (event.gui instanceof GuiSelectWorld || !Minecraft.getMinecraft().isSingleplayer()) {
             done = false;
             attempts = 0;
-            nextAttempt = 100;
+            nextAttempt = INITIAL_DELAY_TICKS;
         }
     }
 
@@ -62,7 +64,7 @@ public final class WorldPreviews {
             if (image != null) {
                 WorldIcon.save(file, image);
             } else if (++attempts < 3) {
-                nextAttempt = mc.thePlayer.ticksExisted + 100;
+                nextAttempt = mc.thePlayer.ticksExisted + RETRY_DELAY_TICKS;
                 done = false;
             }
         } catch (IOException | RuntimeException | LinkageError e) {

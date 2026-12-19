@@ -76,7 +76,7 @@ On clients and servers, TerralizationCompat bounds crop and seed lookups to vali
 
 ## Singleplayer world previews
 
-The world list shows a square preview beside each save. New and existing worlds get a 64×64 `icon.png` in their save folder after about five seconds of play with the menus closed. The client takes the center of the rendered scene before drawing the hand and HUD. Saves you haven't played yet show a placeholder.
+The world list shows a square preview beside each save. New and existing worlds get a 64×64 `icon.png` in their save folder after about ten seconds of play with the menus closed. If the frame is blank, the client retries up to twice at five-second intervals. The client takes the center of the rendered scene before drawing the hand and HUD. Saves you haven't played yet show a placeholder.
 
 The first image stays in place. To change it, close the world and replace `saves/<world folder>/icon.png` with a 64×64 PNG. To capture a new view automatically, move that file out of the save folder and play the world again. Missing or unreadable icons show a placeholder. Turning off `worldPreviews` restores the original list and leaves the files in place.
 
