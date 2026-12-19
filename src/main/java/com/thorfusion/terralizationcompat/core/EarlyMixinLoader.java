@@ -3,24 +3,30 @@ package com.thorfusion.terralizationcompat.core;
 import com.gtnewhorizon.gtnhmixins.IEarlyMixinLoader;
 import cpw.mods.fml.relauncher.FMLLaunchHandler;
 import cpw.mods.fml.relauncher.IFMLLoadingPlugin;
-import java.util.Arrays;
-import java.util.Collections;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
-/** Minecraft creates its display before Forge discovers normal mods. */
+/** Select vanilla targets before Forge discovers normal mods. */
 @IFMLLoadingPlugin.MCVersion("1.7.10")
 @IFMLLoadingPlugin.TransformerExclusions("com.thorfusion.terralizationcompat.core.")
-public final class ClientMixinLoader implements IFMLLoadingPlugin, IEarlyMixinLoader {
+public final class EarlyMixinLoader implements IFMLLoadingPlugin, IEarlyMixinLoader {
     @Override public String getMixinConfig() { return "mixins.terralizationcompat.early.json"; }
 
     @Override
     public List<String> getMixins(Set<String> loadedCoreMods) {
-        if (!FMLLaunchHandler.side().isClient()) return Collections.emptyList();
-        return CompatSettings.get().worldRenderScale
-            ? Arrays.asList("MinecraftWindowMixin", "MinecraftFramebufferMixin", "WorldRenderMixin")
-            : Collections.singletonList("MinecraftWindowMixin");
+        CompatSettings fixes = CompatSettings.get();
+        List<String> mixins = new ArrayList<>();
+        if (fixes.aquaticSpawnRange) mixins.add("world.AquaticSpawnMixin");
+        if (FMLLaunchHandler.side().isClient()) {
+            mixins.add("client.MinecraftWindowMixin");
+            if (fixes.worldRenderScale) {
+                mixins.add("client.MinecraftFramebufferMixin");
+                mixins.add("client.WorldRenderMixin");
+            }
+        }
+        return mixins;
     }
 
     @Override public String[] getASMTransformerClass() { return new String[0]; }

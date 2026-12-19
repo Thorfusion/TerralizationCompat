@@ -11,7 +11,7 @@ Players can lower the 3D render resolution while keeping text and menus at nativ
 [GitHub releases](https://github.com/Thorfusion/TerralizationCompat/releases) · [CurseForge](https://www.curseforge.com/minecraft/mc-mods/terralizationmodcore) · [Maven versions](https://mavenfiles.thorfusion.com/thorfusion/com/thorfusion/terralizationcompat/TerralizationCompat/maven-metadata.xml)
 
 1. Use Minecraft 1.7.10 with Forge 10.13.4.1614. Install [UniMixins 0.3.1](https://modrinth.com/mod/ghjoiQAl) with GTNHMixins and MixinExtras.
-2. Place the runtime JAR, such as `TerralizationCompat-1.7.10-2.1.4.jar`, in `mods/`. Remove older copies of TerralizationCompat. The `-dev` and `-sources` JARs are for developers.
+2. Place the runtime JAR, such as `TerralizationCompat-1.7.10-2.1.5.jar`, in `mods/`. Remove older copies of TerralizationCompat. The `-dev` and `-sources` JARs are for developers.
 3. On the client, remove ITLT to avoid a second icon update after the window opens. Keep Default Keyconfig for key bindings and options.
 
 ### Dedicated servers
@@ -22,10 +22,13 @@ Crucible and Forge skip window branding, saved servers, the render-scale command
 
 ## Compatibility switches
 
-Both the client and dedicated server read `config/terralizationcompat-fixes.json` once at startup, before the mixins are selected. The first launch creates the file. Use JSON booleans and restart after editing. Missing keys use their defaults. A malformed file is left intact and logs a warning. Keep gameplay and recipe switches the same on both sides.
+Both the client and dedicated server read `config/terralizationcompat-fixes.json` once at startup, before the mixins are selected. The first launch creates the file. Restart after editing. Missing keys use their defaults. A malformed file is left intact and logs a warning. Keep gameplay and recipe switches the same on both sides.
 
 | Setting | Default | Feature |
 | --- | --- | --- |
+| `aquaticSpawnRange` | true | Prevent distant natural squid and water elemental spawns and enable the limits below. |
+| `aquaticMaxGroups` | 5 | Maximum nearby groups shared by both species. Set to 0 to keep only the distance check. |
+| `aquaticGroupSize` | 4 | Maximum successful spawns per group, from 1 to 4. |
 | `strawberryDrop` | false | Override new ExtrabiomesXL strawberry and seed drops for Unchanged World 2.7. Leave off with 2.7.1. |
 | `cropMetadata` | true | Protect crop and seed lookups, including previously saved items with out-of-range damage. |
 | `uncomplicationMachineRecipes` | true | Preserve IC2 outputs on modern Java. Disabling this can bring back the startup crash. |
@@ -40,6 +43,16 @@ Both the client and dedicated server read `config/terralizationcompat-fixes.json
 | `angelicaSlider` | true | Show the slider when Angelica and render scaling are enabled. |
 
 These switches control TerralizationCompat. MineTweaker scripts are managed separately. Window title, icon and multiplayer entries retain their own switches in `config/terralizationcompat.json`.
+
+## Ocean spawning
+
+Flying high over deep water can leave every squid spawn outside the 128-block despawn radius. Minecraft keeps trying to refill the population, and Ars Magica 2 can prepare an expensive update for each mob before it despawns. The integrated or dedicated server now skips those attempts before creating the mobs. With ArchaicFix's `fixMobSpawnsAtLowRenderDist` enabled and a server view distance below 10 chunks, the check uses 96 blocks.
+
+By default, vanilla squid and Ars Magica 2 water elementals share **five groups of up to four** within range of each player. A second player at sea level keeps nearby spawning possible. Overlapping areas count a mob toward both players' limits. A distant player has an independent allowance. Lower Forge and Crucible limits still apply.
+
+Each group starts when its first member successfully spawns. New natural spawns store that member's UUID in their Forge data so the group survives chunk reloads. A group with one member left still occupies a slot. Mobs without a group ID count toward the population limit, and every four of them use a group slot at the default settings. Lowering the limits never removes existing mobs.
+
+The fix applies to natural spawning wherever these two species occur. It leaves other species, spawn eggs, mob spawners and terrain generation alone. Install it on the server for multiplayer. No separate Squidless installation is needed.
 
 ## Recipes and biome climates
 

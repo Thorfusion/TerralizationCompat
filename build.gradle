@@ -90,7 +90,7 @@ def notices = copySpec {
     from('LICENSE.md')
     from('licenses') { into 'licenses' }
 }
-def earlyPlugin = 'com.thorfusion.terralizationcompat.core.ClientMixinLoader'
+def earlyPlugin = 'com.thorfusion.terralizationcompat.core.EarlyMixinLoader'
 tasks.named('jar') {
     with notices
     manifest.attributes('FMLCorePlugin': earlyPlugin, 'FMLCorePluginContainsFMLMod': 'true')
@@ -128,8 +128,10 @@ def verifyMod = tasks.register('verifyMod') {
             assert attributes.getValue('Implementation-Version') == modVersion
             assert attributes.getValue('FMLCorePlugin') == earlyPlugin
             assert attributes.getValue('FMLCorePluginContainsFMLMod') == 'true'
-            assert zip.getEntry(root + 'core/ClientMixinLoader.class')
+            assert zip.getEntry(root + 'core/EarlyMixinLoader.class')
             assert zip.getEntry(root + 'core/CompatSettings.class')
+            assert zip.getEntry(root + 'AquaticSpawns.class')
+            assert zip.getEntry(root + 'mixin/world/AquaticSpawnMixin.class')
             assert zip.getEntry(root + 'mixin/client/MinecraftWindowMixin.class')
             assert zip.getEntry(root + 'mixin/client/MinecraftFramebufferMixin.class')
             assert zip.getEntry(root + 'mixin/client/WorldRenderMixin.class')
