@@ -35,6 +35,7 @@ public final class CompatSettings {
     public boolean woolSlabs = true;
     public boolean keepWrappedRecipes = true;
     public boolean woodenSticks = true;
+    public boolean worldPreviews = true;
     public boolean worldRenderScale = true;
     public boolean angelicaSlider = true;
 

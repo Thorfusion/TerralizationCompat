@@ -4,6 +4,7 @@ import com.gtnewhorizon.gtnhmixins.ILateMixinLoader;
 import com.gtnewhorizon.gtnhmixins.LateMixin;
 import com.thorfusion.terralizationcompat.client.RenderScaleCommand;
 import com.thorfusion.terralizationcompat.client.ServerEntries;
+import com.thorfusion.terralizationcompat.client.WorldPreviews;
 import com.thorfusion.terralizationcompat.core.CompatSettings;
 import cpw.mods.fml.common.FMLLog;
 import cpw.mods.fml.common.Mod;
@@ -15,6 +16,7 @@ import cpw.mods.fml.relauncher.SideOnly;
 
 import net.minecraft.item.crafting.CraftingManager;
 import net.minecraft.item.crafting.IRecipe;
+import net.minecraftforge.common.MinecraftForge;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -46,6 +48,7 @@ public final class TerralizationCompat implements ILateMixinLoader {
     public void initClient(FMLInitializationEvent event) {
         if (event.getSide().isClient()) {
             ServerEntries.install();
+            if (CompatSettings.get().worldPreviews) MinecraftForge.EVENT_BUS.register(new WorldPreviews());
             if (CompatSettings.get().worldRenderScale) RenderScaleCommand.install();
         }
     }

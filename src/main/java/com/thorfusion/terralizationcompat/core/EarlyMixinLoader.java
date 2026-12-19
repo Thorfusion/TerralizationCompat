@@ -21,6 +21,7 @@ public final class EarlyMixinLoader implements IFMLLoadingPlugin, IEarlyMixinLoa
         if (fixes.aquaticSpawnRange) mixins.add("world.AquaticSpawnMixin");
         if (FMLLaunchHandler.side().isClient()) {
             mixins.add("client.MinecraftWindowMixin");
+            if (fixes.worldPreviews) mixins.add("client.WorldListMixin");
             if (fixes.worldRenderScale) {
                 mixins.add("client.MinecraftFramebufferMixin");
                 mixins.add("client.WorldRenderMixin");

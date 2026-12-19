@@ -11,7 +11,7 @@ Players can lower the 3D render resolution while keeping text and menus at nativ
 [GitHub releases](https://github.com/Thorfusion/TerralizationCompat/releases) · [CurseForge](https://www.curseforge.com/minecraft/mc-mods/terralizationmodcore) · [Maven versions](https://mavenfiles.thorfusion.com/thorfusion/com/thorfusion/terralizationcompat/TerralizationCompat/maven-metadata.xml)
 
 1. Use Minecraft 1.7.10 with Forge 10.13.4.1614. Install [UniMixins 0.3.1](https://modrinth.com/mod/ghjoiQAl) with GTNHMixins and MixinExtras.
-2. Place the runtime JAR, such as `TerralizationCompat-1.7.10-2.1.5.jar`, in `mods/`. Remove older copies of TerralizationCompat. The `-dev` and `-sources` JARs are for developers.
+2. Place the runtime JAR, such as `TerralizationCompat-1.7.10-2.1.6.jar`, in `mods/`. Remove older copies of TerralizationCompat. The `-dev` and `-sources` JARs are for developers.
 3. On the client, remove ITLT to avoid a second icon update after the window opens. Keep Default Keyconfig for key bindings and options.
 
 ### Dedicated servers
@@ -39,6 +39,7 @@ Both the client and dedicated server read `config/terralizationcompat-fixes.json
 | `woolSlabs` | true | Preserve wool color when combining slabs. |
 | `keepWrappedRecipes` | true | Keep the original mod recipe inside its Uncomplication wrapper and remove its hidden copy. |
 | `woodenSticks` | true | Accept the stickWood tag for ordinary wooden sticks. |
+| `worldPreviews` | true | Capture and display a thumbnail beside each singleplayer save. |
 | `worldRenderScale` | true | Enable client render scaling, its command and optional settings integration. |
 | `angelicaSlider` | true | Show the slider when Angelica and render scaling are enabled. |
 
@@ -72,6 +73,12 @@ In packs with Et Futurum Requiem, Ender Zoo's default Decay potions can share th
 With ExtrabiomesXL 3.16.10 and Unchanged World 2.7, a plant broken during terrain generation can drop a strawberry or seed with its growth stage stored as the item variant. A ripe plant has stage 7, but the only strawberry variant is 0. Asking for the dropped item's name can then crash the server with a `Ticking entity` error in `ItemCustomCrop.getCropType` or `ItemCustomSeed.getSeedType`.
 
 On clients and servers, TerralizationCompat bounds crop and seed lookups to valid variants, including items already in a save. Unchanged World 2.7.1 uses Forge drops for modded plants. On 2.7, set `strawberryDrop` to `true` on both sides to correct new drops. This switch works independently of `cropMetadata`. No world edits or changes to Et Futurum's fire protection are needed.
+
+## Singleplayer world previews
+
+The world list shows a square preview beside each save. New and existing worlds get a 64×64 `icon.png` in their save folder after about five seconds of play with the menus closed. The client takes the center of the rendered scene before drawing the hand and HUD. Saves you haven't played yet show a placeholder.
+
+The first image stays in place. To change it, close the world and replace `saves/<world folder>/icon.png` with a 64×64 PNG. To capture a new view automatically, move that file out of the save folder and play the world again. Missing or unreadable icons show a placeholder. Turning off `worldPreviews` restores the original list and leaves the files in place.
 
 ## World render scale
 
