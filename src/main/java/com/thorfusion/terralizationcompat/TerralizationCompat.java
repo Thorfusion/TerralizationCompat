@@ -4,6 +4,7 @@ import com.gtnewhorizon.gtnhmixins.ILateMixinLoader;
 import com.gtnewhorizon.gtnhmixins.LateMixin;
 import com.thorfusion.terralizationcompat.client.RenderScaleCommand;
 import com.thorfusion.terralizationcompat.client.ServerEntries;
+import com.thorfusion.terralizationcompat.core.CompatSettings;
 import cpw.mods.fml.common.FMLLog;
 import cpw.mods.fml.common.Mod;
 import cpw.mods.fml.common.event.FMLLoadCompleteEvent;
@@ -29,12 +30,13 @@ public final class TerralizationCompat implements ILateMixinLoader {
     @Mod.EventHandler
     @SuppressWarnings("unchecked")
     public void complete(FMLLoadCompleteEvent event) {
+        CompatSettings fixes = CompatSettings.get();
         List<IRecipe> recipes = CraftingManager.getInstance().getRecipeList();
-        int furniture = SlabRecipes.fixForestry(recipes);
-        boolean wool = SlabRecipes.fixWool(recipes);
+        int furniture = fixes.forestrySlabs ? SlabRecipes.fixForestry(recipes) : 0;
+        boolean wool = fixes.woolSlabs && SlabRecipes.fixWool(recipes);
         FMLLog.info("[TerralizationCompat] Fixed %d Forestry furniture recipes. Wool fallback removed=%s", furniture, wool);
-        int copies = OwnerRecipes.apply(recipes);
-        int sticks = StickRecipes.apply(recipes);
+        int copies = fixes.keepWrappedRecipes ? OwnerRecipes.apply(recipes) : 0;
+        int sticks = fixes.woodenSticks ? StickRecipes.apply(recipes) : 0;
         FMLLog.info("[TerralizationCompat] Removed %d hidden recipe copies and updated %d wooden stick recipes.", copies, sticks);
     }
 
@@ -44,7 +46,7 @@ public final class TerralizationCompat implements ILateMixinLoader {
     public void initClient(FMLInitializationEvent event) {
         if (event.getSide().isClient()) {
             ServerEntries.install();
-            RenderScaleCommand.install();
+            if (CompatSettings.get().worldRenderScale) RenderScaleCommand.install();
         }
     }
 
@@ -56,27 +58,29 @@ public final class TerralizationCompat implements ILateMixinLoader {
     // Recipe conversion also runs during dedicated server post-initialization.
     @Override
     public List<String> getMixins(Set<String> loadedMods) {
+        CompatSettings fixes = CompatSettings.get();
         List<String> mixins = new ArrayList<>();
-        if (loadedMods.contains("Uncomplication") && loadedMods.contains("IC2")) {
+        if (fixes.uncomplicationMachineRecipes && loadedMods.contains("Uncomplication") && loadedMods.contains("IC2")) {
             mixins.add("uncomplication.RecipeUtilMixin");
         }
-        if (loadedMods.contains("xreliquary")) {
+        if (fixes.reliquaryDrainPreview && loadedMods.contains("xreliquary")) {
             mixins.add("reliquary.AlkahestryDrainMixin");
         }
-        if (loadedMods.contains("EnderIO") && loadedMods.contains("EnderZoo")) {
+        if (fixes.enderZooEnchanter && loadedMods.contains("EnderIO") && loadedMods.contains("EnderZoo")) {
             mixins.add("enderio.EnchanterInvoker");
             mixins.add("enderio.EnchanterTimingMixin");
         }
-        if (loadedMods.contains("Eln")) {
+        if (fixes.electricalAgeClimates && loadedMods.contains("Eln")) {
             mixins.add("eln.BiomeClimateMixin");
         }
         if (loadedMods.contains("ExtrabiomesXL")) {
-            mixins.add("extrabiomes.CropMetadataMixin");
-            if (loadedMods.contains("unchangedworld")) {
+            if (fixes.cropMetadata) mixins.add("extrabiomes.CropMetadataMixin");
+            if (fixes.strawberryDrop && loadedMods.contains("unchangedworld")) {
                 mixins.add("extrabiomes.StrawberryDropMixin");
             }
         }
-        if (loadedMods.contains("angelica") && FMLLaunchHandler.side().isClient()) {
+        if (fixes.worldRenderScale && fixes.angelicaSlider && loadedMods.contains("angelica")
+                && FMLLaunchHandler.side().isClient()) {
             mixins.add("angelica.AngelicaVideoSettingsMixin");
         }
         return mixins;

@@ -17,8 +17,10 @@ public final class ClientMixinLoader implements IFMLLoadingPlugin, IEarlyMixinLo
 
     @Override
     public List<String> getMixins(Set<String> loadedCoreMods) {
-        return FMLLaunchHandler.side().isClient()
-            ? Arrays.asList("MinecraftWindowMixin", "WorldRenderMixin") : Collections.emptyList();
+        if (!FMLLaunchHandler.side().isClient()) return Collections.emptyList();
+        return CompatSettings.get().worldRenderScale
+            ? Arrays.asList("MinecraftWindowMixin", "MinecraftFramebufferMixin", "WorldRenderMixin")
+            : Collections.singletonList("MinecraftWindowMixin");
     }
 
     @Override public String[] getASMTransformerClass() { return new String[0]; }

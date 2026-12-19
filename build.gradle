@@ -129,7 +129,9 @@ def verifyMod = tasks.register('verifyMod') {
             assert attributes.getValue('FMLCorePlugin') == earlyPlugin
             assert attributes.getValue('FMLCorePluginContainsFMLMod') == 'true'
             assert zip.getEntry(root + 'core/ClientMixinLoader.class')
+            assert zip.getEntry(root + 'core/CompatSettings.class')
             assert zip.getEntry(root + 'mixin/client/MinecraftWindowMixin.class')
+            assert zip.getEntry(root + 'mixin/client/MinecraftFramebufferMixin.class')
             assert zip.getEntry(root + 'mixin/client/WorldRenderMixin.class')
             assert zip.getEntry(root + 'client/WorldRendererScale.class')
             assert zip.getEntry(root + 'mixin/angelica/AngelicaVideoSettingsMixin.class')

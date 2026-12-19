@@ -11,7 +11,7 @@ Players can lower the 3D render resolution while keeping text and menus at nativ
 [GitHub releases](https://github.com/Thorfusion/TerralizationCompat/releases) · [CurseForge](https://www.curseforge.com/minecraft/mc-mods/terralizationmodcore) · [Maven versions](https://mavenfiles.thorfusion.com/thorfusion/com/thorfusion/terralizationcompat/TerralizationCompat/maven-metadata.xml)
 
 1. Use Minecraft 1.7.10 with Forge 10.13.4.1614. Install [UniMixins 0.3.1](https://modrinth.com/mod/ghjoiQAl) with GTNHMixins and MixinExtras.
-2. Place the runtime JAR, such as `TerralizationCompat-1.7.10-2.1.3.jar`, in `mods/`. Remove older copies of TerralizationCompat. The `-dev` and `-sources` JARs are for developers.
+2. Place the runtime JAR, such as `TerralizationCompat-1.7.10-2.1.4.jar`, in `mods/`. Remove older copies of TerralizationCompat. The `-dev` and `-sources` JARs are for developers.
 3. On the client, remove ITLT to avoid a second icon update after the window opens. Keep Default Keyconfig for key bindings and options.
 
 ### Dedicated servers
@@ -19,6 +19,27 @@ Players can lower the 3D render resolution while keeping text and menus at nativ
 Install the same runtime JAR and UniMixins in the server's `mods/` directory. The server applies the Uncomplication fix independently of the client. Installing the fix only on players' computers leaves the server's recipe code unchanged.
 
 Crucible and Forge skip window branding, saved servers, the render-scale command and Angelica video settings on dedicated servers. There is no need to copy the client config, Angelica or a client-side lwjgl3ify installation to the server.
+
+## Compatibility switches
+
+Both the client and dedicated server read `config/terralizationcompat-fixes.json` once at startup, before the mixins are selected. The first launch creates the file. Use JSON booleans and restart after editing. Missing keys use their defaults. A malformed file is left intact and logs a warning. Keep gameplay and recipe switches the same on both sides.
+
+| Setting | Default | Feature |
+| --- | --- | --- |
+| `strawberryDrop` | false | Override new ExtrabiomesXL strawberry and seed drops for Unchanged World 2.7. Leave off with 2.7.1. |
+| `cropMetadata` | true | Protect crop and seed lookups, including previously saved items with out-of-range damage. |
+| `uncomplicationMachineRecipes` | true | Preserve IC2 outputs on modern Java. Disabling this can bring back the startup crash. |
+| `reliquaryDrainPreview` | true | Repair the Alkahestry drain preview. |
+| `enderZooEnchanter` | true | Delay Ender IO's Enchanter setup until Ender Zoo enchantments are ready. |
+| `electricalAgeClimates` | true | Supply missing Electrical Age biome profiles. |
+| `forestrySlabs` | true | Preserve BiblioWoods Forestry furniture species. |
+| `woolSlabs` | true | Preserve wool color when combining slabs. |
+| `keepWrappedRecipes` | true | Keep the original mod recipe inside its Uncomplication wrapper and remove its hidden copy. |
+| `woodenSticks` | true | Accept the stickWood tag for ordinary wooden sticks. |
+| `worldRenderScale` | true | Enable client render scaling, its command and optional settings integration. |
+| `angelicaSlider` | true | Show the slider when Angelica and render scaling are enabled. |
+
+These switches control TerralizationCompat. MineTweaker scripts are managed separately. Window title, icon and multiplayer entries retain their own switches in `config/terralizationcompat.json`.
 
 ## Recipes and biome climates
 
@@ -37,7 +58,7 @@ In packs with Et Futurum Requiem, Ender Zoo's default Decay potions can share th
 
 With ExtrabiomesXL 3.16.10 and Unchanged World 2.7, a plant broken during terrain generation can drop a strawberry or seed with its growth stage stored as the item variant. A ripe plant has stage 7, but the only strawberry variant is 0. Asking for the dropped item's name can then crash the server with a `Ticking entity` error in `ItemCustomCrop.getCropType` or `ItemCustomSeed.getSeedType`.
 
-On clients and servers, TerralizationCompat bounds crop and seed lookups to valid variants, including items already in a save. When Unchanged World is present, it also gives new strawberry and seed drops the same metadata as a normal Forge harvest. No world edits or changes to Et Futurum's fire protection are needed.
+On clients and servers, TerralizationCompat bounds crop and seed lookups to valid variants, including items already in a save. Unchanged World 2.7.1 uses Forge drops for modded plants. On 2.7, set `strawberryDrop` to `true` on both sides to correct new drops. This switch works independently of `cropMetadata`. No world edits or changes to Et Futurum's fire protection are needed.
 
 ## World render scale
 
@@ -90,7 +111,7 @@ Matching ignores case and treats an omitted port and port 25565 as equivalent. E
 
 ## Uncomplication startup crash on lwjgl3ify and Crucible
 
-The fix works on Minecraft 1.7.10 clients and dedicated servers. It loads whenever Forge detects both Uncomplication and IndustrialCraft 2 (IC2), even without lwjgl3ify. Keep their original JARs installed if your pack uses them.
+The fix works on Minecraft 1.7.10 clients and dedicated servers. By default it loads whenever Forge detects both Uncomplication and IndustrialCraft 2 (IC2), even without lwjgl3ify. Keep their original JARs installed if your pack uses them.
 
 With `addMachineRecipes=true`, Uncomplication 0.1.2.1.b77 expects an `ItemStack[]` when it reads IC2 machine outputs. On Java 9 and later, calling `toArray()` on the array-backed list returns an `Object[]`, so the cast fails. A late Mixin redirects that call to the typed overload. Recipes keep their metadata, output counts, order and energy behavior.
 
